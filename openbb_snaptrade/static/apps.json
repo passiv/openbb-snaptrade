@@ -124,6 +124,14 @@
       }
     },
     "groups": [],
+    "mcp_servers": [
+      {
+        "name": "SnapTrade",
+        "description": "Query your connected brokerage accounts, balances, positions, orders, and activity through SnapTrade. Read-only.",
+        "url": "https://mcp.snaptrade.com/mcp",
+        "authType": "oauth"
+      }
+    ],
     "prompts": [
       "Connect a new brokerage account with SnapTrade.",
       "Show all connected brokerages and their status.",
