@@ -7,7 +7,6 @@ from .config import REDIS_URL, STATE_BACKEND, STORE_ENCRYPTION_KEY_B64
 from .context import WorkspaceContext
 from .user_store import MemoryUserMapStore, UserMapping, UserMapStore
 
-
 # USER_STORE is retained purely as a Redis-backed cache/cipher (broker-instrument
 # caching in reference_data, session encryption in auth). Per-user SnapTrade
 # mappings are no longer stored: this integration only supports personal keys,
@@ -53,11 +52,20 @@ def non_personal_client_response() -> JSONResponse:
     return JSONResponse(NON_PERSONAL_CLIENT_ERROR, status_code=403)
 
 
+def _tag_client(client: SnapTrade) -> None:
+    try:
+        client.connections.api_client.set_default_header("X-SnapTrade-Integration", "openbb-snaptrade")
+    except Exception:
+        pass
+
+
 def snaptrade_client(context: WorkspaceContext) -> SnapTrade:
-    return SnapTrade(
+    client = SnapTrade(
         client_id=context.client_id,
         consumer_key=context.consumer_key,
     )
+    _tag_client(client)
+    return client
 
 
 def snaptrade_credentials(context: WorkspaceContext, mapping: UserMapping) -> tuple[str, str]:
